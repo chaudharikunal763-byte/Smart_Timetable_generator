@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Timetable</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Cpath d='M18 16h28a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4Z' fill='white'/%3E%3Cpath d='M14 26h36' stroke='%234f46e5' stroke-width='4'/%3E%3Cpath d='M24 12v12M40 12v12' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M22 34h8M34 34h8M22 42h8M34 42h8' stroke='%234f46e5' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">📅</span>
+    <span class="logo-text">Smart Timetable</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="/dashboard" class="nav-item active" data-page="dashboard">
+      <span class="nav-icon">🏠</span> Dashboard
+    </a>
+    <a href="/teachers" class="nav-item admin-only" data-page="teachers">
+      <span class="nav-icon">👨🏫</span> Teachers
+    </a>
+    <a href="/subjects" class="nav-item admin-only" data-page="subjects">
+      <span class="nav-icon">📚</span> Subjects
+    </a>
+    <a href="/courses" class="nav-item admin-only" data-page="courses">
+      <span class="nav-icon">🎓</span> Courses
+    </a>
+    <a href="/timeslots" class="nav-item admin-only" data-page="timeslots">
+      <span class="nav-icon">⏰</span> Time Slots
+    </a>
+    <a href="/assign" class="nav-item admin-only" data-page="assign">
+      <span class="nav-icon">🔗</span> Assign Teachers
+    </a>
+    <a href="/generate" class="nav-item admin-only" data-page="generate">
+      <span class="nav-icon">⚡</span> Generate
+    </a>
+    <a href="/users" class="nav-item admin-only" data-page="users">
+      <span class="nav-icon">👥</span> Users
+    </a>
+    <a href="/timetables" class="nav-item" data-page="timetables">
+      <span class="nav-icon">📋</span> View Timetables
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar" id="user-avatar">A</div>
+      <div class="user-details">
+        <span class="user-name" id="user-name">Admin</span>
+        <span class="user-role" id="user-role">ADMIN</span>
+      </div>
+    </div>
+    <a href="/login" class="nav-item signout" onclick="event.preventDefault(); signOut();">
+      <span class="nav-icon">🚪</span> Sign Out
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- DASHBOARD PAGE -->
+  <div id="page-dashboard" class="page active">
+    <div class="page-header">
+      <h1>Dashboard</h1>
+    </div>
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-info">
+          <p class="card-label">Teachers</p>
+          <h2 class="card-value" id="count-teachers">0</h2>
+        </div>
+        <div class="card-icon" style="background:#ede9fe">👨🏫</div>
+      </div>
+      <div class="card">
+        <div class="card-info">
+          <p class="card-label">Subjects</p>
+          <h2 class="card-value" id="count-subjects">0</h2>
+        </div>
+        <div class="card-icon" style="background:#dbeafe">📚</div>
+      </div>
+      <div class="card">
+        <div class="card-info">
+          <p class="card-label">Courses</p>
+          <h2 class="card-value" id="count-courses">0</h2>
+        </div>
+        <div class="card-icon" style="background:#dcfce7">🎓</div>
+      </div>
+      <div class="card">
+        <div class="card-info">
+          <p class="card-label">Timetables</p>
+          <h2 class="card-value" id="count-timetables">0</h2>
+        </div>
+        <div class="card-icon" style="background:#fef9c3">📋</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEACHERS PAGE -->
+  <div id="page-teachers" class="page">
+    <div class="page-header">
+      <h1>Teachers</h1>
+      <button class="btn-primary" onclick="openModal('teacher-modal')">➕ Add Teacher</button>
+    </div>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Email</th><th>Department</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="teachers-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SUBJECTS PAGE -->
+  <div id="page-subjects" class="page">
+    <div class="page-header">
+      <h1>Subjects</h1>
+      <button class="btn-primary" onclick="openModal('subject-modal')">➕ Add Subject</button>
+    </div>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Code</th><th>Weekly Lectures</th><th>Type</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="subjects-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- COURSES PAGE -->
+  <div id="page-courses" class="page">
+    <div class="page-header">
+      <h1>Courses</h1>
+      <button class="btn-primary" onclick="openCourseModal()">➕ Add Course</button>
+    </div>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Code</th><th>Subjects</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="courses-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TIME SLOTS PAGE -->
+  <div id="page-timeslots" class="page">
+    <div class="page-header">
+      <h1>Time Slots</h1>
+      <div class="btn-group">
+        <button class="btn-secondary" onclick="copyToRemainingDays()">📋 Copy to Remaining Days</button>
+        <button class="btn-secondary" onclick="autoGenerateSlots()">⚡ Auto-Generate Slots</button>
+        <button class="btn-primary" onclick="openModal('slot-modal')">➕ Add Slot</button>
+      </div>
+    </div>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr><th>Day</th><th>Period</th><th>Start Time</th><th>End Time</th><th>Type</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="slots-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ASSIGN TEACHERS PAGE -->
+  <div id="page-assign" class="page">
+    <div class="page-header">
+      <h1>Assign Teachers</h1>
+      <button class="btn-primary" onclick="openAssignModal()">➕ New Assignment</button>
+    </div>
+
+    <!-- Filter by Course -->
+    <div class="assign-filter">
+      <label>Filter by Course:</label>
+      <select id="assign-filter-course" onchange="loadAssignments()">
+        <option value="">All Courses</option>
+      </select>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr><th>Teacher</th><th>Subject</th><th>Course</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="assignments-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- GENERATE PAGE -->
+  <div id="page-generate" class="page">
+    <div class="page-header">
+      <h1>Generate Timetable</h1>
+      <button class="btn-secondary" onclick="generateTimetable()">⚡ Generate All Courses</button>
+    </div>
+    <p style="color:#64748b;font-size:14px;margin-bottom:24px">Select a course to generate its timetable, or use the button above to generate for all courses at once.</p>
+    <div id="generate-course-cards" class="cards-grid"></div>
+    <p id="generate-msg" class="generate-msg" style="margin-top:20px"></p>
+  </div>
+
+  <!-- TIMETABLES PAGE -->
+  <div id="page-timetables" class="page">
+    <div class="page-header">
+      <div>
+        <h1 id="timetable-heading">View Timetables</h1>
+        <p id="timetable-subtitle" style="color:#64748b;font-size:13px;margin-top:6px"></p>
+      </div>
+    </div>
+    <div id="timetables-content">
+      <div class="empty-state">
+        <div class="empty-icon">📅</div>
+        <p>No timetables generated yet</p>
+        <span>Go to Generate page to create a timetable</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- USERS PAGE -->
+  <div id="page-users" class="page">
+    <div class="page-header">
+      <h1>Users</h1>
+      <div class="btn-group">
+        <button class="btn-secondary" onclick="openTransferAdminModal()">Change Admin</button>
+        <button class="btn-primary" onclick="openStudentModal()">Add Student Access</button>
+      </div>
+    </div>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr><th>Email / Login</th><th>Role</th><th>Course</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="users-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODALS -->
+<div id="teacher-modal" class="modal-overlay" onclick="closeModalOutside(event,'teacher-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Teacher</h3>
+      <button class="modal-close" onclick="closeModal('teacher-modal')">✕</button>
+    </div>
+    <form onsubmit="saveTeacher(event)">
+      <div class="form-group"><label>Name</label><input type="text" id="t-name" required placeholder="Full name"/></div>
+      <div class="form-group"><label>Email</label><input type="email" id="t-email" required placeholder="email@example.com"/></div>
+      <div class="form-group"><label>Department</label><input type="text" id="t-dept" placeholder="e.g. Computer Science"/></div>
+      <div class="form-group"><label>Login Password</label><input type="password" id="t-password" required placeholder="Create teacher password"/></div>
+      <button type="submit" class="btn-primary btn-full">Save Teacher</button>
+    </form>
+  </div>
+</div>
+
+<div id="student-modal" class="modal-overlay" onclick="closeModalOutside(event,'student-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Student Access</h3>
+      <button class="modal-close" onclick="closeModal('student-modal')">&#x2715;</button>
+    </div>
+    <form onsubmit="saveStudentAccess(event)">
+      <div class="form-group"><label>Student Email</label><input type="email" id="student-email" required placeholder="student@example.com"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="student-password" required placeholder="Create student password"/></div>
+      <div class="form-group">
+        <label>Course</label>
+        <select id="student-course" required>
+          <option value="">Select course...</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-primary btn-full">Create Student Access</button>
+    </form>
+  </div>
+</div>
+
+<div id="assign-user-course-modal" class="modal-overlay" onclick="closeModalOutside(event,'assign-user-course-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Assign Course</h3>
+      <button class="modal-close" onclick="closeModal('assign-user-course-modal')">&#x2715;</button>
+    </div>
+    <form onsubmit="saveUserCourse(event)">
+      <input type="hidden" id="assign-user-id"/>
+      <div class="form-group"><label>Student</label><input type="text" id="assign-user-email" disabled/></div>
+      <div class="form-group">
+        <label>Course</label>
+        <select id="assign-user-course" required>
+          <option value="">Select course...</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-primary btn-full">Save Course</button>
+    </form>
+  </div>
+</div>
+
+<div id="transfer-admin-modal" class="modal-overlay" onclick="closeModalOutside(event,'transfer-admin-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Transfer Admin Access</h3>
+      <button class="modal-close" onclick="closeModal('transfer-admin-modal')">&#x2715;</button>
+    </div>
+    <form onsubmit="saveAdminTransfer(event)">
+      <div class="form-group"><label>Current Admin Password</label><input type="password" id="transfer-current-password" required placeholder="Enter current admin password"/></div>
+      <div class="form-group"><label>New Admin Email / Username</label><input type="text" id="transfer-new-username" required placeholder="Enter new admin email or username"/></div>
+      <div class="form-group"><label>New Admin Password</label><input type="password" id="transfer-new-password" required placeholder="Create new admin password"/></div>
+      <button type="submit" class="btn-primary btn-full">Transfer Admin Access</button>
+    </form>
+  </div>
+</div>
+
+<div id="subject-modal" class="modal-overlay" onclick="closeModalOutside(event,'subject-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="subject-modal-title">Add Subject</h3>
+      <button class="modal-close" onclick="closeModal('subject-modal')">✕</button>
+    </div>
+    <form onsubmit="saveSubject(event)">
+      <input type="hidden" id="s-id"/>
+      <div class="form-group"><label>Name</label><input type="text" id="s-name" required placeholder="Subject name"/></div>
+      <div class="form-group"><label>Code</label><input type="text" id="s-code" required placeholder="e.g. CS101"/></div>
+      <div class="form-group"><label>Weekly Lectures</label><input type="number" id="s-lectures" required min="1" max="10" placeholder="e.g. 3"/></div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="s-type"><option value="THEORY">Theory</option><option value="PRACTICAL">Practical</option></select>
+      </div>
+      <button type="submit" class="btn-primary btn-full">Save Subject</button>
+    </form>
+  </div>
+</div>
+
+<div id="course-modal" class="modal-overlay" onclick="closeModalOutside(event,'course-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Course</h3>
+      <button class="modal-close" onclick="closeModal('course-modal')">✕</button>
+    </div>
+    <form onsubmit="saveCourse(event)">
+      <div class="form-group"><label>Name</label><input type="text" id="c-name" required placeholder="Course name"/></div>
+      <div class="form-group"><label>Code</label><input type="text" id="c-code" required placeholder="e.g. BCA"/></div>
+      <div class="form-group"><label>Subjects</label><div id="subject-checkboxes" class="checkbox-list"></div></div>
+      <button type="submit" class="btn-primary btn-full">Save Course</button>
+    </form>
+  </div>
+</div>
+
+<div id="slot-modal" class="modal-overlay" onclick="closeModalOutside(event,'slot-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Time Slot</h3>
+      <button class="modal-close" onclick="closeModal('slot-modal')">✕</button>
+    </div>
+    <form onsubmit="saveSlot(event)">
+      <div class="form-group">
+        <label>Day</label>
+        <select id="sl-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select>
+      </div>
+      <div class="form-group"><label>Period</label><input type="number" id="sl-period" min="1" max="10" placeholder="e.g. 1"/></div>
+      <div class="form-group"><label>Start Time</label><input type="time" id="sl-start" required/></div>
+      <div class="form-group"><label>End Time</label><input type="time" id="sl-end" required/></div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="sl-type"><option value="LECTURE">Lecture</option><option value="BREAK">Break</option></select>
+      </div>
+      <button type="submit" class="btn-primary btn-full">Save Slot</button>
+    </form>
+  </div>
+</div>
+
+<!-- Assign Modal -->
+<div id="assign-modal" class="modal-overlay" onclick="closeModalOutside(event,'assign-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Assign Teacher</h3>
+      <button class="modal-close" onclick="closeModal('assign-modal')">✕</button>
+    </div>
+    <form onsubmit="saveAssignment(event)">
+      <div class="form-group">
+        <label>Course</label>
+        <select id="a-course" onchange="loadSubjectsForCourse()" required>
+          <option value="">Select course...</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <select id="a-subject" required>
+          <option value="">Select subject...</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Teacher</label>
+        <select id="a-teacher" required>
+          <option value="">Select teacher...</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-primary btn-full">Save Assignment</button>
+    </form>
+  </div>
+</div>
+
+<div id="slot-edit-modal" class="modal-overlay" onclick="closeModalOutside(event,'slot-edit-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Edit Time Slot</h3>
+      <button class="modal-close" onclick="closeModal('slot-edit-modal')">✕</button>
+    </div>
+    <form onsubmit="updateSlot(event)">
+      <input type="hidden" id="edit-sl-id"/>
+      <div class="form-group">
+        <label>Day</label>
+        <select id="edit-sl-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select>
+      </div>
+      <div class="form-group"><label>Period</label><input type="number" id="edit-sl-period" min="0" max="10"/></div>
+      <div class="form-group"><label>Start Time</label><input type="time" id="edit-sl-start" required/></div>
+      <div class="form-group"><label>End Time</label><input type="time" id="edit-sl-end" required/></div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="edit-sl-type"><option value="LECTURE">Lecture</option><option value="BREAK">Break</option></select>
+      </div>
+      <button type="submit" class="btn-primary btn-full">Update Slot</button>
+    </form>
+  </div>
+</div>
+
+<div id="assign-edit-modal" class="modal-overlay" onclick="closeModalOutside(event,'assign-edit-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Edit Assignment</h3>
+      <button class="modal-close" onclick="closeModal('assign-edit-modal')">&#x2715;</button>
+    </div>
+    <form onsubmit="updateAssignment(event)">
+      <input type="hidden" id="ea-id"/>
+      <div class="form-group">
+        <label>Course</label>
+        <select id="ea-course" onchange="loadSubjectsForEditCourse()" required>
+          <option value="">Select course...</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <select id="ea-subject" required>
+          <option value="">Select subject...</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Teacher</label>
+        <select id="ea-teacher" required>
+          <option value="">Select teacher...</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-primary btn-full">Update Assignment</button>
+    </form>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
