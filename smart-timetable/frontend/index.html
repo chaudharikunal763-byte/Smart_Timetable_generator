@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Timetable</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/css/main.css"/>
+  <link rel="stylesheet" href="assets/css/components.css"/>
+  <link rel="stylesheet" href="assets/css/timetable.css"/>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">📅</span>
+    <span class="logo-text">Smart Timetable</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-page="dashboard">
+      <span class="nav-icon">🏠</span> Dashboard
+    </a>
+    <a href="#" class="nav-item" data-page="teachers">
+      <span class="nav-icon">👨🏫</span> Teachers
+    </a>
+    <a href="#" class="nav-item" data-page="subjects">
+      <span class="nav-icon">📚</span> Subjects
+    </a>
+    <a href="#" class="nav-item" data-page="courses">
+      <span class="nav-icon">🎓</span> Courses
+    </a>
+    <a href="#" class="nav-item" data-page="timeslots">
+      <span class="nav-icon">⏰</span> Time Slots
+    </a>
+    <a href="#" class="nav-item" data-page="generate">
+      <span class="nav-icon">⚡</span> Generate
+    </a>
+    <a href="#" class="nav-item" data-page="timetables">
+      <span class="nav-icon">📋</span> View Timetables
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="#" class="nav-item signout">
+      <span class="nav-icon">🚪</span> Sign Out
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page active">
+    <div class="page-header"><h1>Dashboard</h1></div>
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-info">
+          <p class="card-label">Teachers</p>
+          <h2 class="card-value" id="count-teachers">0</h2>
+        </div>
+        <div class="card-icon" style="background:#ede9fe">👨🏫</div>
+      </div>
+      <div class="card">
+        <div class="card-info">
+          <p class="card-label">Subjects</p>
+          <h2 class="card-value" id="count-subjects">0</h2>
+        </div>
+        <div class="card-icon" style="background:#dbeafe">📚</div>
+      </div>
+      <div class="card">
+        <div class="card-info">
+          <p class="card-label">Courses</p>
+          <h2 class="card-value" id="count-courses">0</h2>
+        </div>
+        <div class="card-icon" style="background:#dcfce7">🎓</div>
+      </div>
+      <div class="card">
+        <div class="card-info">
+          <p class="card-label">Timetables</p>
+          <h2 class="card-value" id="count-timetables">0</h2>
+        </div>
+        <div class="card-icon" style="background:#fef9c3">📋</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEACHERS -->
+  <div id="page-teachers" class="page">
+    <div class="page-header">
+      <h1>Teachers</h1>
+      <button class="btn-primary" onclick="openModal('teacher-modal')">➕ Add Teacher</button>
+    </div>
+    <div class="table-container">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Actions</th></tr></thead>
+        <tbody id="teachers-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SUBJECTS -->
+  <div id="page-subjects" class="page">
+    <div class="page-header">
+      <h1>Subjects</h1>
+      <button class="btn-primary" onclick="openModal('subject-modal')">➕ Add Subject</button>
+    </div>
+    <div class="table-container">
+      <table>
+        <thead><tr><th>Name</th><th>Code</th><th>Weekly Lectures</th><th>Type</th><th>Actions</th></tr></thead>
+        <tbody id="subjects-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- COURSES -->
+  <div id="page-courses" class="page">
+    <div class="page-header">
+      <h1>Courses</h1>
+      <button class="btn-primary" onclick="openCourseModal()">➕ Add Course</button>
+    </div>
+    <div class="table-container">
+      <table>
+        <thead><tr><th>Name</th><th>Code</th><th>Subjects</th><th>Actions</th></tr></thead>
+        <tbody id="courses-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TIME SLOTS -->
+  <div id="page-timeslots" class="page">
+    <div class="page-header">
+      <h1>Time Slots</h1>
+      <div class="btn-group">
+        <button class="btn-secondary" onclick="autoGenerateSlots()">⚡ Auto-Generate Slots</button>
+        <button class="btn-primary" onclick="openModal('slot-modal')">➕ Add Slot</button>
+      </div>
+    </div>
+    <div class="table-container">
+      <table>
+        <thead><tr><th>Day</th><th>Period</th><th>Start Time</th><th>End Time</th><th>Type</th><th>Actions</th></tr></thead>
+        <tbody id="slots-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- GENERATE -->
+  <div id="page-generate" class="page">
+    <div class="page-header"><h1>Generate Timetable</h1></div>
+    <div class="generate-card">
+      <div class="generate-icon">⚡</div>
+      <h2>Auto-Generate Timetable</h2>
+      <p>This will automatically assign subjects and teachers to available time slots for all courses.</p>
+      <button class="btn-primary btn-large" onclick="generateTimetable()">Generate Now</button>
+      <p id="generate-msg" class="generate-msg"></p>
+    </div>
+  </div>
+
+  <!-- VIEW TIMETABLES -->
+  <div id="page-timetables" class="page">
+    <div class="page-header"><h1>View Timetables</h1></div>
+    <div id="timetables-content">
+      <div class="empty-state">
+        <div class="empty-icon">📅</div>
+        <p>No timetables generated yet</p>
+        <span>Go to Generate page to create a timetable</span>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODALS -->
+
+<!-- Teacher Modal -->
+<div id="teacher-modal" class="modal-overlay" onclick="closeModalOutside(event,'teacher-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Teacher</h3>
+      <button class="modal-close" onclick="closeModal('teacher-modal')">✕</button>
+    </div>
+    <form onsubmit="saveTeacher(event)">
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" id="t-name" required placeholder="Full name"/>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="t-email" required placeholder="email@example.com"/>
+      </div>
+      <div class="form-group">
+        <label>Department</label>
+        <input type="text" id="t-dept" placeholder="e.g. Computer Science"/>
+      </div>
+      <button type="submit" class="btn-primary btn-full">Save Teacher</button>
+    </form>
+  </div>
+</div>
+
+<!-- Subject Modal -->
+<div id="subject-modal" class="modal-overlay" onclick="closeModalOutside(event,'subject-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="subject-modal-title">Add Subject</h3>
+      <button class="modal-close" onclick="closeModal('subject-modal')">✕</button>
+    </div>
+    <form onsubmit="saveSubject(event)">
+      <input type="hidden" id="s-id"/>
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" id="s-name" required placeholder="Subject name"/>
+      </div>
+      <div class="form-group">
+        <label>Code</label>
+        <input type="text" id="s-code" required placeholder="e.g. CS101"/>
+      </div>
+      <div class="form-group">
+        <label>Weekly Lectures</label>
+        <input type="number" id="s-lectures" required min="1" max="10" placeholder="e.g. 3"/>
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="s-type">
+          <option value="THEORY">Theory</option>
+          <option value="PRACTICAL">Practical</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-primary btn-full">Save Subject</button>
+    </form>
+  </div>
+</div>
+
+<!-- Course Modal -->
+<div id="course-modal" class="modal-overlay" onclick="closeModalOutside(event,'course-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Course</h3>
+      <button class="modal-close" onclick="closeModal('course-modal')">✕</button>
+    </div>
+    <form onsubmit="saveCourse(event)">
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" id="c-name" required placeholder="Course name"/>
+      </div>
+      <div class="form-group">
+        <label>Code</label>
+        <input type="text" id="c-code" required placeholder="e.g. BCA"/>
+      </div>
+      <div class="form-group">
+        <label>Subjects</label>
+        <div id="subject-checkboxes" class="checkbox-list"></div>
+      </div>
+      <button type="submit" class="btn-primary btn-full">Save Course</button>
+    </form>
+  </div>
+</div>
+
+<!-- Time Slot Modal -->
+<div id="slot-modal" class="modal-overlay" onclick="closeModalOutside(event,'slot-modal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Time Slot</h3>
+      <button class="modal-close" onclick="closeModal('slot-modal')">✕</button>
+    </div>
+    <form onsubmit="saveSlot(event)">
+      <div class="form-group">
+        <label>Day</label>
+        <select id="sl-day">
+          <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+          <option>Thursday</option><option>Friday</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Period</label>
+        <input type="number" id="sl-period" min="1" max="10" placeholder="e.g. 1"/>
+      </div>
+      <div class="form-group">
+        <label>Start Time</label>
+        <input type="time" id="sl-start" required/>
+      </div>
+      <div class="form-group">
+        <label>End Time</label>
+        <input type="time" id="sl-end" required/>
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="sl-type">
+          <option value="LECTURE">Lecture</option>
+          <option value="BREAK">Break</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-primary btn-full">Save Slot</button>
+    </form>
+  </div>
+</div>
+
+<!-- JS: load order matters — api first, then modules, then navigation -->
+<script src="assets/js/api.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="assets/js/teachers.js"></script>
+<script src="assets/js/subjects.js"></script>
+<script src="assets/js/courses.js"></script>
+<script src="assets/js/timeslots.js"></script>
+<script src="assets/js/timetable.js"></script>
+<script src="assets/js/navigation.js"></script>
+<script>loadDashboard();</script>
+</body>
+</html>
