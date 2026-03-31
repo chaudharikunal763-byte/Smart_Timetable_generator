@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Timetable - Register</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Cpath d='M18 16h28a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4Z' fill='white'/%3E%3Cpath d='M14 26h36' stroke='%234f46e5' stroke-width='4'/%3E%3Cpath d='M24 12v12M40 12v12' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M22 34h8M34 34h8M22 42h8M34 42h8' stroke='%234f46e5' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wrapper {
+      display: flex;
+      width: 900px;
+      min-height: 560px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    }
+    .left {
+      flex: 1;
+      background: linear-gradient(160deg, #6366f1, #4f46e5);
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      color: #fff;
+    }
+    .left .logo { font-size: 32px; margin-bottom: 12px; }
+    .left h1 { font-size: 26px; font-weight: 700; margin-bottom: 10px; }
+    .left p { font-size: 14px; opacity: 0.85; line-height: 1.7; margin-bottom: 32px; }
+    .role-cards { display: flex; flex-direction: column; gap: 10px; }
+    .role-card {
+      background: rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+      border: 2px solid transparent;
+    }
+    .role-card:hover, .role-card.selected {
+      background: rgba(255,255,255,0.22);
+      border-color: rgba(255,255,255,0.4);
+    }
+    .role-card .role-icon { font-size: 22px; }
+    .role-card .role-info strong { display: block; font-size: 14px; font-weight: 600; }
+    .role-card .role-info span { font-size: 12px; opacity: 0.8; }
+    .right {
+      flex: 1;
+      background: #fff;
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .right h2 { font-size: 22px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+    .right .subtitle { font-size: 13px; color: #64748b; margin-bottom: 24px; }
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ede9fe;
+      color: #6d28d9;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 5px; }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: #6366f1; }
+    .password-hint { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+    .btn-register {
+      width: 100%;
+      padding: 12px;
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .btn-register:hover { background: #4f46e5; }
+    .msg {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-top: 12px;
+      display: none;
+    }
+    .msg.error { background: #fee2e2; color: #dc2626; }
+    .msg.success { background: #dcfce7; color: #16a34a; }
+    .login-link {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 13px;
+      color: #64748b;
+    }
+    .login-link a { color: #6366f1; font-weight: 600; text-decoration: none; }
+    .login-link a:hover { text-decoration: underline; }
+    .hidden { display: none; }
+    @media (max-width: 700px) {
+      .wrapper { flex-direction: column; width: 95%; }
+      .left, .right { padding: 32px 24px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="left">
+    <div class="logo">TT</div>
+    <h1>Create Account</h1>
+    <p>Teacher and student accounts can register freely. Admin registration is allowed only once.</p>
+
+    <div class="role-cards">
+      <div class="role-card selected" data-role="ADMIN" onclick="selectRole('ADMIN', this)">
+        <span class="role-icon">A</span>
+        <div class="role-info">
+          <strong>Admin</strong>
+          <span>Only one admin account can be created.</span>
+        </div>
+      </div>
+      <div class="role-card" data-role="TEACHER" onclick="selectRole('TEACHER', this)">
+        <span class="role-icon">T</span>
+        <div class="role-info">
+          <strong>Teacher</strong>
+          <span>Register with your email and password.</span>
+        </div>
+      </div>
+      <div class="role-card" data-role="STUDENT" onclick="selectRole('STUDENT', this)">
+        <span class="role-icon">S</span>
+        <div class="role-info">
+          <strong>Student</strong>
+          <span>Register and choose your course.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="right">
+    <h2>Create Account</h2>
+    <p class="subtitle">Register with your email or username and password.</p>
+
+    <div class="role-badge" id="selected-role-badge">A Admin</div>
+
+    <form onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label>Email / Username</label>
+        <input type="text" id="reg-username" placeholder="Enter email or username" required autocomplete="off"/>
+      </div>
+      <div class="form-group hidden" id="student-course-group">
+        <label>Course</label>
+        <select id="reg-course">
+          <option value="">Select course...</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="reg-password" placeholder="Create a password" required autocomplete="new-password"/>
+        <p class="password-hint">Use 8+ characters with an uppercase letter, a number, and a special character.</p>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password" id="reg-confirm" placeholder="Repeat your password" required autocomplete="new-password"/>
+      </div>
+      <button type="submit" class="btn-register" id="reg-btn">Create Account</button>
+      <div class="msg" id="reg-msg"></div>
+    </form>
+
+    <div class="login-link">
+      Already have an account? <a href="/login">Sign in</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  let selectedRole = 'ADMIN';
+
+  function selectRole(role, el) {
+    selectedRole = role;
+    document.querySelectorAll('.role-card').forEach(card => card.classList.remove('selected'));
+    if (el) el.classList.add('selected');
+
+    const labels = { ADMIN: 'A Admin', TEACHER: 'T Teacher', STUDENT: 'S Student' };
+    document.getElementById('selected-role-badge').textContent = labels[role];
+
+    const courseGroup = document.getElementById('student-course-group');
+    const courseSelect = document.getElementById('reg-course');
+    if (role === 'STUDENT') {
+      courseGroup.classList.remove('hidden');
+      courseSelect.required = true;
+    } else {
+      courseGroup.classList.add('hidden');
+      courseSelect.required = false;
+      courseSelect.value = '';
+    }
+  }
+
+  async function loadCourses() {
+    try {
+      const res = await fetch('/api/auth/register-courses');
+      const courses = await res.json();
+      const select = document.getElementById('reg-course');
+      select.innerHTML = '<option value="">Select course...</option>' +
+        (courses || []).map(course => `<option value="${course.id}">${course.name} (${course.code})</option>`).join('');
+    } catch {
+      showMsg('Unable to load courses for student registration.', 'error');
+    }
+  }
+
+  async function handleRegister(e) {
+    e.preventDefault();
+    const btn = document.getElementById('reg-btn');
+    const username = document.getElementById('reg-username').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const confirm = document.getElementById('reg-confirm').value;
+    const courseId = document.getElementById('reg-course').value;
+
+    document.getElementById('reg-msg').style.display = 'none';
+    document.getElementById('reg-msg').className = 'msg';
+
+    if (password !== confirm) {
+      showMsg('Passwords do not match.', 'error');
+      return;
+    }
+    if (selectedRole === 'STUDENT' && !courseId) {
+      showMsg('Please select a course.', 'error');
+      return;
+    }
+
+    btn.textContent = 'Creating account...';
+    btn.disabled = true;
+
+    try {
+      const body = { username, password, role: selectedRole };
+      if (selectedRole === 'STUDENT') body.courseId = courseId;
+
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        showMsg(data.error || 'Registration failed.', 'error');
+      } else {
+        showMsg('Account created successfully. Redirecting to login...', 'success');
+        setTimeout(() => window.location.href = '/login', 1600);
+      }
+    } catch {
+      showMsg('Cannot connect to server.', 'error');
+    } finally {
+      btn.textContent = 'Create Account';
+      btn.disabled = false;
+    }
+  }
+
+  function showMsg(text, type) {
+    const el = document.getElementById('reg-msg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+    el.style.display = 'block';
+  }
+
+  if (localStorage.getItem('token')) window.location.href = '/dashboard';
+
+  (async () => {
+    await loadCourses();
+    try {
+      const res = await fetch('/api/auth/admin-exists');
+      const data = await res.json();
+      if (data.exists) {
+        const adminCard = document.querySelector('.role-card[data-role="ADMIN"]');
+        if (adminCard) {
+          adminCard.style.opacity = '0.45';
+          adminCard.style.pointerEvents = 'none';
+          adminCard.querySelector('.role-info span').textContent = 'Already registered';
+        }
+        selectRole('TEACHER', document.querySelector('.role-card[data-role="TEACHER"]'));
+      }
+    } catch {}
+  })();
+</script>
+</body>
+</html>
